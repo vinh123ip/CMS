@@ -1,0 +1,71 @@
+[
+  {
+    "document_id": "pos-offline",
+    "version": "1.0",
+    "chunk_id": "pos-offline:1.0:01",
+    "branch_id": 1,
+    "roles": [
+      "staff",
+      "manager"
+    ],
+    "approved": true,
+    "title": "Bán hàng khi mất mạng",
+    "question": "Mất mạng lúc bán thì làm gì? POS offline có nhận QR không?",
+    "excerpt": "Khi POS mất mạng, thu ngân chỉ nhận tiền mặt. Kiểm tra trạng thái đã lưu trên máy trước khi giao đồ. Khi có mạng lại, đồng bộ đơn bằng UUID ban đầu và chỉ xóa mục chờ sau xác nhận của máy chủ."
+  },
+  {
+    "document_id": "payment-qr",
+    "version": "1.0",
+    "chunk_id": "payment-qr:1.0:01",
+    "branch_id": 1,
+    "roles": [
+      "staff",
+      "manager"
+    ],
+    "approved": true,
+    "title": "Xác nhận QR mô phỏng",
+    "question": "Khách quét QR xong khi nào đơn đã trả tiền?",
+    "excerpt": "Đơn QR ở trạng thái chờ cho đến khi cổng mô phỏng xác nhận đúng mã đơn và số tiền. Kiểm tra trạng thái đã thanh toán trên POS trước khi kết thúc giao dịch. Gửi lại cùng thông báo chỉ ghi nhận một lần."
+  },
+  {
+    "document_id": "attendance-paper",
+    "version": "1.0",
+    "chunk_id": "attendance-paper:1.0:01",
+    "branch_id": 1,
+    "roles": [
+      "staff",
+      "manager"
+    ],
+    "approved": true,
+    "title": "Chấm công theo phiếu giấy",
+    "question": "Quên điện thoại, hỏng điện thoại thì vào ca thế nào?",
+    "excerpt": "Nếu nhân viên quên hoặc hỏng điện thoại, quản lý ghi giờ thực tế lên phiếu giấy. Nhân viên vẫn đăng nhập POS để bán hàng. Quản lý chọn ca, nhập giờ theo phiếu và ghi lý do nhập bù."
+  },
+  {
+    "document_id": "attendance-wifi",
+    "version": "1.0",
+    "chunk_id": "attendance-wifi:1.0:01",
+    "branch_id": 1,
+    "roles": [
+      "staff",
+      "manager"
+    ],
+    "approved": true,
+    "title": "Vào ca qua Wi-Fi",
+    "question": "Chấm công Wi-Fi bị từ chối thì làm gì?",
+    "excerpt": "Kết nối đúng điểm phát Wi-Fi của quán và cấp quyền đọc thông tin Wi-Fi trên Android. Nhấn Vào ca trong ca được phân công. Nếu ứng dụng báo từ chối, kiểm tra kết nối và liên hệ quản lý để ghi nhận giờ trên giấy."
+  },
+  {
+    "document_id": "stock-count",
+    "version": "1.0",
+    "chunk_id": "stock-count:1.0:01",
+    "branch_id": 1,
+    "roles": [
+      "manager"
+    ],
+    "approved": true,
+    "title": "Đối soát tồn kho âm",
+    "question": "Quản lý xử lý thiếu kho và kiểm đếm thế nào?",
+    "excerpt": "Mở danh sách nguyên liệu cần đối soát. Kiểm đếm tồn thực tế, đối chiếu số dư hiện tại rồi ghi phiếu điều chỉnh kèm lý do. Giữ nguyên các đơn đã thu tiền và lịch sử tiêu hao."
+  }
+]

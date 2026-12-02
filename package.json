@@ -1,0 +1,13 @@
+{
+  "name": "cms-workspace",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Coffee Management System (CMS) - Khởi chạy toàn bộ dịch vụ demo và mô phỏng Android",
+  "scripts": {
+    "start": "node scripts/start-all.mjs",
+    "android:emulator": "powershell -ExecutionPolicy Bypass -File scripts/start-android-emulator.ps1",
+    "web:build": "npm --prefix apps/web-pos run build",
+    "qr:confirm": ".\\.venv\\Scripts\\python.exe scripts/confirm_qr.py"
+  }
+}
+

@@ -1,0 +1,149 @@
+{
+  "ingredients": [
+    {
+      "id": "coffee",
+      "name": "Cà phê",
+      "unit": "g",
+      "opening": 2000
+    },
+    {
+      "id": "milk",
+      "name": "Sữa",
+      "unit": "ml",
+      "opening": 3000
+    },
+    {
+      "id": "tea",
+      "name": "Trà đen ủ",
+      "unit": "ml",
+      "opening": 2500
+    },
+    {
+      "id": "matcha",
+      "name": "Bột Matcha",
+      "unit": "g",
+      "opening": 800
+    },
+    {
+      "id": "cream",
+      "name": "Kem béo mặn",
+      "unit": "ml",
+      "opening": 1500
+    }
+  ],
+  "extra_milk_ml": 10,
+  "variants": [
+    {
+      "id": "ca-phe-sua-m",
+      "name": "Cà phê sữa",
+      "size": "M",
+      "price": 30000,
+      "allows_extra_milk": true,
+      "recipe": { "coffee": 15, "milk": 20 }
+    },
+    {
+      "id": "ca-phe-sua-l",
+      "name": "Cà phê sữa",
+      "size": "L",
+      "price": 35000,
+      "allows_extra_milk": true,
+      "recipe": { "coffee": 20, "milk": 30 }
+    },
+    {
+      "id": "ca-phe-den-m",
+      "name": "Cà phê đen",
+      "size": "M",
+      "price": 25000,
+      "allows_extra_milk": false,
+      "recipe": { "coffee": 18 }
+    },
+    {
+      "id": "ca-phe-den-l",
+      "name": "Cà phê đen",
+      "size": "L",
+      "price": 30000,
+      "allows_extra_milk": false,
+      "recipe": { "coffee": 24 }
+    },
+    {
+      "id": "espresso-m",
+      "name": "Espresso",
+      "size": "M",
+      "price": 28000,
+      "allows_extra_milk": false,
+      "recipe": { "coffee": 18 }
+    },
+    {
+      "id": "espresso-l",
+      "name": "Espresso",
+      "size": "L",
+      "price": 34000,
+      "allows_extra_milk": false,
+      "recipe": { "coffee": 26 }
+    },
+    {
+      "id": "cappuccino-m",
+      "name": "Cappuccino",
+      "size": "M",
+      "price": 42000,
+      "allows_extra_milk": true,
+      "recipe": { "coffee": 16, "milk": 120 }
+    },
+    {
+      "id": "cappuccino-l",
+      "name": "Cappuccino",
+      "size": "L",
+      "price": 49000,
+      "allows_extra_milk": true,
+      "recipe": { "coffee": 22, "milk": 160 }
+    },
+    {
+      "id": "ca-phe-muoi-m",
+      "name": "Cà phê muối",
+      "size": "M",
+      "price": 38000,
+      "allows_extra_milk": true,
+      "recipe": { "coffee": 16, "milk": 20, "cream": 30 }
+    },
+    {
+      "id": "ca-phe-muoi-l",
+      "name": "Cà phê muối",
+      "size": "L",
+      "price": 45000,
+      "allows_extra_milk": true,
+      "recipe": { "coffee": 20, "milk": 25, "cream": 40 }
+    },
+    {
+      "id": "tra-sua-m",
+      "name": "Trà sữa trân châu",
+      "size": "M",
+      "price": 35000,
+      "allows_extra_milk": true,
+      "recipe": { "tea": 150, "milk": 60 }
+    },
+    {
+      "id": "tra-sua-l",
+      "name": "Trà sữa trân châu",
+      "size": "L",
+      "price": 42000,
+      "allows_extra_milk": true,
+      "recipe": { "tea": 200, "milk": 80 }
+    },
+    {
+      "id": "matcha-latte-m",
+      "name": "Matcha Latte",
+      "size": "M",
+      "price": 45000,
+      "allows_extra_milk": true,
+      "recipe": { "matcha": 8, "milk": 150 }
+    },
+    {
+      "id": "matcha-latte-l",
+      "name": "Matcha Latte",
+      "size": "L",
+      "price": 52000,
+      "allows_extra_milk": true,
+      "recipe": { "matcha": 12, "milk": 200 }
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+:root {
+  /* Bề mặt & Nền (Starbucks Warm Cream + Ceramic) */
+  --cms-bg-canvas: #F5F1EA;
+  --cms-bg-ceramic: #EDE8DF;
+  --cms-bg-card: #FFFFFF;
+  --cms-bg-subtle: #FAF6EE;
+
+  /* Chữ (Nâu Espresso bản địa hoá Việt Nam) */
+  --cms-ink-primary: #2B1B12;
+  --cms-ink-secondary: #5C4738;
+  --cms-ink-muted: #7A6555;
+  --cms-ink-inverse: #FFFFFF;
+  --cms-ink-inverse-soft: rgba(255, 255, 255, 0.78);
+
+  /* Thương hiệu Starbucks 4 tầng xanh & nhấn vàng ấm */
+  --cms-house-green: #1E3932;
+  --cms-brand-green: #006241;
+  --cms-cta-green: #00754A;
+  --cms-cta-green-hover: #005C3A;
+  --cms-green-light: #D4E9E2;
+  --cms-gold: #CBA258;
+  --cms-gold-soft: #FAF6EE;
+
+  /* Đường viền & Bóng mềm 2 lớp */
+  --cms-border: #E2DAD0;
+  --cms-border-strong: #C9BEB0;
+  --cms-shadow-card: 0 0 0.5px rgba(43, 27, 18, 0.14), 0 2px 8px rgba(43, 27, 18, 0.06);
+  --cms-shadow-nav: 0 1px 3px rgba(43, 27, 18, 0.1), 0 2px 4px rgba(43, 27, 18, 0.06);
+  --cms-shadow-modal: 0 12px 32px rgba(43, 27, 18, 0.18), 0 2px 6px rgba(43, 27, 18, 0.08);
+
+  /* Ngữ nghĩa trạng thái đồng nhất Web & Android */
+  --cms-status-success-fg: #006241;
+  --cms-status-success-bg: #D4E9E2;
+  --cms-status-success-border: #00754A;
+
+  --cms-status-warn-fg: #92400E;
+  --cms-status-warn-bg: #FEF3C7;
+  --cms-status-warn-border: #F59E0B;
+
+  --cms-status-error-fg: #991B1B;
+  --cms-status-error-bg: #FEE2E2;
+  --cms-status-error-border: #C82014;
+
+  /* Bo góc & Typography */
+  --cms-radius-card: 12px;
+  --cms-radius-input: 10px;
+  --cms-radius-pill: 9999px;
+  --cms-font-sans: 'Be Vietnam Pro', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}

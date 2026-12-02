@@ -1,0 +1,23 @@
+{
+  "name": "CMS Quầy Cà Phê — POS & Quản lý",
+  "short_name": "CMS POS",
+  "description": "Ứng dụng thu ngân bán hàng online/offline và bảng điều hành quản lý quán cà phê",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#F5F1EA",
+  "theme_color": "#1E3932",
+  "lang": "vi",
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

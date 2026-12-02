@@ -1,0 +1,27 @@
+[
+  {
+    "question": "Mất mạng lúc bán thì làm gì?",
+    "role": "staff",
+    "expected": "pos-offline"
+  },
+  {
+    "question": "Quên mang điện thoại thì chấm công thế nào?",
+    "role": "staff",
+    "expected": "attendance-paper"
+  },
+  {
+    "question": "Khi nào đơn quét mã QR được xác nhận?",
+    "role": "staff",
+    "expected": "payment-qr"
+  },
+  {
+    "question": "Quản lý xử lý thiếu kho và kiểm đếm thế nào?",
+    "role": "manager",
+    "expected": "stock-count"
+  },
+  {
+    "question": "Thủ đô nước Pháp là gì?",
+    "role": "staff",
+    "expected": null
+  }
+]

@@ -1,0 +1,58 @@
+@import '@fontsource/be-vietnam-pro/400.css';
+@import '@fontsource/be-vietnam-pro/500.css';
+@import '@fontsource/be-vietnam-pro/600.css';
+@import '@fontsource/be-vietnam-pro/700.css';
+@import 'tailwindcss';
+@import './styles/tokens.css';
+
+@layer base {
+  html,
+  body {
+    background-color: var(--cms-bg-canvas);
+    color: var(--cms-ink-primary);
+    font-family: var(--cms-font-sans);
+    -webkit-font-smoothing: antialiased;
+    margin: 0;
+    padding: 0;
+  }
+
+  button,
+  [role='button'],
+  a,
+  select {
+    cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: not-allowed;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.cms-card {
+  background-color: var(--cms-bg-card);
+  border: 1px solid var(--cms-border);
+  border-radius: var(--cms-radius-card);
+  box-shadow: var(--cms-shadow-card);
+}
+
+.cms-pill-btn {
+  border-radius: var(--cms-radius-pill);
+  transition: background-color 150ms ease, border-color 150ms ease, transform 120ms ease, opacity 150ms ease;
+}
+
+.cms-pill-btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cms-pill-btn {
+    transition: none;
+  }
+  .cms-pill-btn:active:not(:disabled) {
+    transform: none;
+  }
+}

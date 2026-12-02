@@ -1,0 +1,7 @@
+{
+    "mcpServers": {
+        "getdesign": {
+            "httpUrl": "https://getdesign.md/api/mcp"
+        }
+    }
+}

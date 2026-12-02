@@ -1,0 +1,1548 @@
+openapi: 3.1.0
+info:
+  title: Coffee Management System
+  version: 1.1.0
+  description: Demo một chi nhánh. VND nguyên. Ngày báo cáo theo Asia/Ho_Chi_Minh.
+servers:
+- url: /api/v1
+security:
+- Bearer: []
+paths:
+  /auth/login:
+    post:
+      operationId: login
+      tags:
+      - Auth
+      summary: Đăng nhập
+      x-implemented: true
+      responses:
+        '200':
+          description: Thành công
+          headers:
+            X-Request-ID:
+              schema:
+                type: string
+                format: uuid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Session'
+        '401':
+          $ref: '#/components/responses/ApiError'
+        '422':
+          $ref: '#/components/responses/ApiError'
+        default:
+          $ref: '#/components/responses/ApiError'
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Credentials'
+            example:
+              username: staff
+              password: <STAFF_DEMO_PASSWORD>
+  /menu:
+    get:
+      operationId: menu
+      tags:
+      - Menu
+      summary: Menu tại quầy
+      x-implemented: true
+      responses:
+        '200':
+          description: Thành công
+          headers:
+            X-Request-ID:
+              schema:
+                type: string
+                format: uuid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Menu'
+        default:
+          $ref: '#/components/responses/ApiError'
+  /orders:
+    post:
+      operationId: checkout
+      tags:
+      - Orders
+      summary: Chốt đơn tại quầy
+      x-implemented: true
+      responses:
+        '200':
+          description: Gửi lại cùng UUID và nội dung
+          headers:
+            X-Request-ID:
+              schema:
+                type: string
+                format: uuid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Receipt'
+        '201':
+          description: Đã tạo đơn
+          headers:
+            X-Request-ID:
+              schema:
+                type: string
+                format: uuid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Receipt'
+        '401':
+          $ref: '#/components/responses/ApiError'
+        '403':
+          $ref: '#/components/responses/ApiError'
+        '409':
+          $ref: '#/components/responses/ApiError'
+        '422':
+          $ref: '#/components/responses/ApiError'
+        default:
+          $ref: '#/components/responses/ApiError'
+      x-roles:
+      - staff
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Checkout'
+            example:
+              order_id: 49ac8ab3-f2ad-4f52-b98e-df91101cf09e
+              items:
+              - variant_id: ca-phe-sua-l
+                qty: 1
+                extra_milk: false
+              - variant_id: ca-phe-sua-l
+                qty: 1
+                extra_milk: true
+              method: cash
+              received_vnd: 100000
+  /orders/{order_id}:
+    get:
+      operationId: getOrder
+      tags:
+      - Orders
+      summary: Đọc lại phiếu bán của chi nhánh
+      x-implemented: true
+      responses:
+        '200':
+          description: Thành công
+          headers:
+            X-Request-ID:
+              schema:
+                type: string
+                format: uuid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Receipt'
+        '404':
+          $ref: '#/components/responses/ApiError'
+        default:
+          $ref: '#/components/responses/ApiError'
+      parameters:
+      - name: order_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
+  /payments/qr/callback:
+    post:
+      operationId: confirmQr
+      tags:
+      - Payment
+      summary: Xác nhận từ cổng QR mô phỏng
+      x-implemented: true
+      responses:
+        '200':
+          description: Thành công
+          headers:
+            X-Request-ID:
+              schema:
+                type: string
+                format: uuid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Receipt'
+        '401':
+          $ref: '#/components/responses/ApiError'
+        '404':
+          $ref: '#/components/responses/ApiError'
+        '409':
+          $ref: '#/components/responses/ApiError'
+        '422':
+          $ref: '#/components/responses/ApiError'
+        default:
+          $ref: '#/components/responses/ApiError'
+      security:
+      - GatewaySignature: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Callback'
+            example:
+              order_id: 49ac8ab3-f2ad-4f52-b98e-df91101cf09e
+              event_id: 7673d624-63f6-4123-af93-4cdd98fc35af
+              amount_vnd: 70000
+  /reports/sales:
+    get:
+      operationId: dailySales
+      tags:
+      - Reporting
+      summary: Doanh thu đã thanh toán
+      x-implemented: true
+      responses:
+        '200':
+          description: Thành công
+          headers:
+            X-Request-ID:
+              schema:
+                type: string
+                format: uuid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Sales'
+        '403':
+          $ref: '#/components/responses/ApiError'
+        '422':
+          $ref: '#/components/responses/ApiError'
+        default:
+          $ref: '#/components/responses/ApiError'
+      x-roles:
+      - manager
+      parameters:
+      - name: date
+        in: query
+        description: Mặc định ngày hiện tại tại quán.
+        schema:
+          type: string
+          format: date
+  /reports/sales/weekly:
+    get:
+      operationId: weeklySales
+      tags:
+      - Reporting
+      summary: Doanh thu 7 ngày qua theo từng ngày
+      x-implemented: true
+      responses:
+        '200':
+          description: Thành công
+          headers:
+            X-Request-ID:
+              schema:
+                type: string
+                format: uuid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WeeklySales'
+        '403':
+          $ref: '#/components/responses/ApiError'
+        '422':
+          $ref: '#/components/responses/ApiError'
+        default:
+          $ref: '#/components/responses/ApiError'
+      x-roles:
+      - manager
+      parameters:
+      - name: end_date
+        in: query
+        description: Ngày kết thúc (mặc định hôm nay theo giờ quán).
+        schema:
+          type: string
+          format: date
+      - name: days
+        in: query
+        description: Số ngày thống kê (mặc định 7).
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 31
+  /inventory/stock:
+    get:
+      operationId: stock
+      tags:
+      - Inventory
+      summary: Tồn đầu và tồn hiện tại
+      x-implemented: true
+      responses:
+        '200':
+          description: Thành công
+          headers:
+            X-Request-ID:
+              schema:
+                type: string
+                format: uuid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Stock'
+        '403':
+          $ref: '#/components/responses/ApiError'
+        default:
+          $ref: '#/components/responses/ApiError'
+      x-roles:
+      - manager
+  /shifts/today:
+    get:
+      operationId: todayShift
+      tags:
+      - Attendance
+      summary: Ca hôm nay của nhân viên
+      x-implemented: true
+      responses:
+        '200':
+          description: Thành công
+          headers:
+            X-Request-ID:
+              schema:
+                type: string
+                format: uuid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Shifts'
+        '401':
+          $ref: '#/components/responses/ApiError'
+        '403':
+          $ref: '#/components/responses/ApiError'
+        '422':
+          $ref: '#/components/responses/ApiError'
+        default:
+          $ref: '#/components/responses/ApiError'
+      description: Ca hôm nay của nhân viên
+      x-roles:
+      - staff
+  /shifts:
+    get:
+      operationId: listShifts
+      tags:
+      - Attendance
+      summary: Danh sách ca của chi nhánh
+      x-implemented: true
+      responses:
+        '200':
+          description: Thành công
+          headers:
+            X-Request-ID:
+              schema:
+                type: string
+                format: uuid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Shifts'
+        '401':
+          $ref: '#/components/responses/ApiError'
+        '403':
+          $ref: '#/components/responses/ApiError'
+        '422':
+          $ref: '#/components/responses/ApiError'
+        default:
+          $ref: '#/components/responses/ApiError'
+      description: Danh sách ca của chi nhánh
+      x-roles:
+      - manager
+  /attendance/check-in:
+    post:
+      operationId: checkIn
+      tags:
+      - Attendance
+      summary: Vào ca qua Wi-Fi
+      x-implemented: true
+      responses:
+        '200':
+          description: Thành công
+          headers:
+            X-Request-ID:
+              schema:
+                type: string
+                format: uuid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Attendance'
+        '401':
+          $ref: '#/components/responses/ApiError'
+        '403':
+          $ref: '#/components/responses/ApiError'
+        '422':
+          $ref: '#/components/responses/ApiError'
+        default:
+          $ref: '#/components/responses/ApiError'
+        '409':
+          $ref: '#/components/responses/ApiError'
+      description: Vào ca qua Wi-Fi
+      x-roles:
+      - staff
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WifiPunch'
+            example: &id001
+              request_id: 99bbb5f4-a3c8-4479-8463-de4f5510b91f
+              shift_id: 1
+              ssid: CMS-Demo
+              bssid: 02:00:00:00:00:01
+  /attendance/check-out:
+    post:
+      operationId: checkOut
+      tags:
+      - Attendance
+      summary: Kết ca qua Wi-Fi
+      x-implemented: true
+      responses:
+        '200':
+          description: Thành công
+          headers:
+            X-Request-ID:
+              schema:
+                type: string
+                format: uuid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Attendance'
+        '401':
+          $ref: '#/components/responses/ApiError'
+        '403':
+          $ref: '#/components/responses/ApiError'
+        '422':
+          $ref: '#/components/responses/ApiError'
+        default:
+          $ref: '#/components/responses/ApiError'
+        '409':
+          $ref: '#/components/responses/ApiError'
+      description: Kết ca qua Wi-Fi
+      x-roles:
+      - staff
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WifiPunch'
+            example: *id001
+  /attendance/manual:
+    post:
+      operationId: manualEntry
+      tags:
+      - Attendance
+      summary: Nhập bù theo phiếu giấy
+      x-implemented: true
+      responses:
+        '200':
+          description: Thành công
+          headers:
+            X-Request-ID:
+              schema:
+                type: string
+                format: uuid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Attendance'
+        '401':
+          $ref: '#/components/responses/ApiError'
+        '403':
+          $ref: '#/components/responses/ApiError'
+        '422':
+          $ref: '#/components/responses/ApiError'
+        default:
+          $ref: '#/components/responses/ApiError'
+        '409':
+          $ref: '#/components/responses/ApiError'
+      description: Nhập bù theo phiếu giấy
+      x-roles:
+      - manager
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ManualEntry'
+            example: &id003
+              shift_id: 2
+              action: check_in
+              actual_time: '2026-11-29T08:00:00+07:00'
+              reason: Quên điện thoại
+  /ai/query:
+    post:
+      operationId: askAssistant
+      tags:
+      - AI
+      summary: Tra SOP hoặc hỏi báo cáo quản lý
+      x-implemented: true
+      responses:
+        '200':
+          description: Thành công
+          headers:
+            X-Request-ID:
+              schema:
+                type: string
+                format: uuid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Answer'
+        '401':
+          $ref: '#/components/responses/ApiError'
+        '403':
+          $ref: '#/components/responses/ApiError'
+        '422':
+          $ref: '#/components/responses/ApiError'
+        default:
+          $ref: '#/components/responses/ApiError'
+      description: SOP trả trích đoạn và chunk_id. Trợ lý quản lý đọc báo cáo ngày qua công cụ giới hạn quyền. Khi
+        Gemini gián đoạn, status=source_only kèm nguồn thực tế.
+      x-roles:
+      - staff
+      - manager
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Question'
+            example:
+              feature: knowledge_assistant
+              question: Mất mạng lúc bán thì làm gì?
+  /menu/offline:
+    get:
+      operationId: offlineMenu
+      tags:
+      - Menu
+      summary: Menu có chữ ký cho POS lưu trước khi mất mạng
+      x-implemented: true
+      responses:
+        '200':
+          description: Thành công
+          headers:
+            X-Request-ID:
+              schema:
+                type: string
+                format: uuid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OfflineMenu'
+        '403':
+          $ref: '#/components/responses/ApiError'
+        default:
+          $ref: '#/components/responses/ApiError'
+      x-roles:
+      - staff
+  /sync/orders:
+    post:
+      operationId: syncOrder
+      tags:
+      - Orders
+      summary: Đồng bộ một đơn tiền mặt bằng UUID gốc
+      x-implemented: true
+      responses:
+        '200':
+          description: Thành công
+          headers:
+            X-Request-ID:
+              schema:
+                type: string
+                format: uuid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Receipt'
+        '403':
+          $ref: '#/components/responses/ApiError'
+        default:
+          $ref: '#/components/responses/ApiError'
+        '201':
+          description: Thành công
+          headers:
+            X-Request-ID:
+              schema:
+                type: string
+                format: uuid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Receipt'
+        '409':
+          $ref: '#/components/responses/ApiError'
+        '422':
+          $ref: '#/components/responses/ApiError'
+      x-roles:
+      - staff
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OfflineSale'
+            example: &id006
+              order_id: 49ac8ab3-f2ad-4f52-b98e-df91101cf09e
+              items: &id002
+              - variant_id: ca-phe-sua-l
+                qty: 1
+                extra_milk: false
+              - variant_id: ca-phe-sua-l
+                qty: 1
+                extra_milk: true
+              method: cash
+              received_vnd: 100000
+              catalog_token: <catalog_token từ GET /menu/offline>
+              sold_at: '2026-11-30T10:00:00+07:00'
+      description: Lưu sold_at kèm múi giờ, catalog_token của phiên bán, UUID và payload trong outbox. 201 là lần
+        ghi đầu, 200 là đã nhận cùng nội dung, 409 là UUID xung đột.
+  /inventory/reconciliations:
+    get:
+      operationId: listReconciliations
+      tags:
+      - Inventory
+      summary: Kiểm tra cảnh báo tồn âm
+      x-implemented: true
+      responses:
+        '200':
+          description: Thành công
+          headers:
+            X-Request-ID:
+              schema:
+                type: string
+                format: uuid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Reconciliations'
+        '403':
+          $ref: '#/components/responses/ApiError'
+        default:
+          $ref: '#/components/responses/ApiError'
+      x-roles:
+      - manager
+  /inventory/adjustments:
+    post:
+      operationId: adjustStock
+      tags:
+      - Inventory
+      summary: Ghi số kiểm thực tế và lý do
+      x-implemented: true
+      responses:
+        '200':
+          description: Thành công
+          headers:
+            X-Request-ID:
+              schema:
+                type: string
+                format: uuid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdjustmentResult'
+        '403':
+          $ref: '#/components/responses/ApiError'
+        default:
+          $ref: '#/components/responses/ApiError'
+        '409':
+          $ref: '#/components/responses/ApiError'
+        '422':
+          $ref: '#/components/responses/ApiError'
+      x-roles:
+      - manager
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StockAdjustment'
+            example: &id009
+              request_id: 99bbb5f4-a3c8-4479-8463-de4f5510b91f
+              ingredient_id: coffee
+              counted_qty: 0
+              expected_qty: -20
+              reason: Đối chiếu tồn thực tế cuối ca
+  /ai/sources:
+    get:
+      operationId: openCitation
+      tags:
+      - AI
+      summary: Mở đoạn SOP đã duyệt theo quyền
+      x-implemented: true
+      responses:
+        '200':
+          description: Thành công
+          headers:
+            X-Request-ID:
+              schema:
+                type: string
+                format: uuid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Source'
+        '403':
+          $ref: '#/components/responses/ApiError'
+        default:
+          $ref: '#/components/responses/ApiError'
+      x-roles:
+      - staff
+      - manager
+      parameters:
+      - in: query
+        name: chunk_id
+        required: true
+        schema: &id007
+          type: string
+        example: pos-offline:1.0:01
+components:
+  securitySchemes:
+    Bearer:
+      type: http
+      scheme: bearer
+    GatewaySignature:
+      type: apiKey
+      in: header
+      name: X-QR-Signature
+      description: Hex HMAC-SHA256 của raw JSON body, dùng khóa cổng mô phỏng.
+  schemas:
+    Error:
+      type: object
+      additionalProperties: false
+      properties:
+        request_id:
+          type: string
+          format: uuid
+          pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
+        status:
+          const: error
+        error:
+          type: object
+          additionalProperties: false
+          properties:
+            code:
+              type: string
+            message:
+              type: string
+          required:
+          - code
+          - message
+      required:
+      - request_id
+      - status
+      - error
+    Credentials:
+      type: object
+      additionalProperties: false
+      properties:
+        username:
+          type: string
+          minLength: 1
+          maxLength: 60
+        password:
+          type: string
+          minLength: 1
+          maxLength: 512
+      required:
+      - username
+      - password
+      examples:
+      - username: staff
+        password: <STAFF_DEMO_PASSWORD>
+    Session:
+      type: object
+      additionalProperties: false
+      properties:
+        access_token:
+          type: string
+        token_type:
+          const: Bearer
+        expires_in:
+          type: integer
+        branch_id:
+          type: integer
+        role:
+          type: string
+          enum:
+          - staff
+          - manager
+      required:
+      - access_token
+      - token_type
+      - expires_in
+      - branch_id
+      - role
+    Variant:
+      type: object
+      additionalProperties: false
+      properties:
+        variant_id:
+          type: string
+        name:
+          type: string
+        size:
+          type: string
+          enum:
+          - M
+          - L
+        unit_price_vnd:
+          type: integer
+          minimum: 0
+          maximum: 999999999999
+        allows_extra_milk:
+          type: boolean
+      required:
+      - variant_id
+      - name
+      - size
+      - unit_price_vnd
+      - allows_extra_milk
+    Menu:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Variant'
+      required:
+      - items
+      examples:
+      - items:
+        - variant_id: ca-phe-sua-l
+          name: Cà phê sữa
+          size: L
+          unit_price_vnd: 35000
+          allows_extra_milk: true
+    CartItem:
+      type: object
+      additionalProperties: false
+      properties:
+        variant_id:
+          type: string
+          minLength: 1
+          maxLength: 40
+        extra_milk:
+          type: boolean
+        qty:
+          type: integer
+          minimum: 1
+          maximum: 100
+      required:
+      - variant_id
+      - extra_milk
+      - qty
+    Checkout:
+      type: object
+      additionalProperties: false
+      properties:
+        order_id:
+          type: string
+          format: uuid
+          pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
+        method:
+          type: string
+          enum:
+          - cash
+          - qr
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/CartItem'
+          minItems: 1
+          maxItems: 100
+        received_vnd:
+          type: integer
+          minimum: 0
+          maximum: 999999999999
+      required:
+      - order_id
+      - method
+      - items
+      allOf:
+      - if:
+          properties:
+            method:
+              const: cash
+        then:
+          required:
+          - received_vnd
+        else:
+          not:
+            required:
+            - received_vnd
+      examples:
+      - order_id: 49ac8ab3-f2ad-4f52-b98e-df91101cf09e
+        items: *id002
+        method: cash
+        received_vnd: 100000
+      - order_id: 49ac8ab3-f2ad-4f52-b98e-df91101cf09e
+        items:
+        - variant_id: ca-phe-sua-l
+          qty: 1
+          extra_milk: false
+        - variant_id: ca-phe-sua-l
+          qty: 1
+          extra_milk: true
+        method: qr
+    ReceiptLine:
+      type: object
+      additionalProperties: false
+      properties:
+        variant_id:
+          type: string
+        name:
+          type: string
+        size:
+          type: string
+          enum:
+          - M
+          - L
+        extra_milk:
+          type: boolean
+        qty:
+          type: integer
+        unit_price_vnd:
+          type: integer
+          minimum: 0
+          maximum: 999999999999
+      required:
+      - variant_id
+      - name
+      - size
+      - extra_milk
+      - qty
+      - unit_price_vnd
+    Receipt:
+      type: object
+      additionalProperties: false
+      properties:
+        order_id:
+          type: string
+          format: uuid
+          pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
+        method:
+          type: string
+          enum:
+          - cash
+          - qr
+        status:
+          type: string
+          enum:
+          - pending
+          - paid
+        total_vnd:
+          type: integer
+          minimum: 0
+          maximum: 999999999999
+        received_vnd:
+          anyOf:
+          - type: integer
+            minimum: 0
+            maximum: 999999999999
+          - type: 'null'
+        change_vnd:
+          anyOf:
+          - type: integer
+            minimum: 0
+            maximum: 999999999999
+          - type: 'null'
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/ReceiptLine'
+      required:
+      - order_id
+      - method
+      - status
+      - total_vnd
+      - received_vnd
+      - change_vnd
+      - items
+      examples:
+      - order_id: 49ac8ab3-f2ad-4f52-b98e-df91101cf09e
+        method: cash
+        status: paid
+        total_vnd: 70000
+        received_vnd: 100000
+        change_vnd: 30000
+        items:
+        - variant_id: ca-phe-sua-l
+          qty: 1
+          extra_milk: false
+          name: Cà phê sữa
+          size: L
+          unit_price_vnd: 35000
+        - variant_id: ca-phe-sua-l
+          qty: 1
+          extra_milk: true
+          name: Cà phê sữa
+          size: L
+          unit_price_vnd: 35000
+      - order_id: 49ac8ab3-f2ad-4f52-b98e-df91101cf09e
+        method: qr
+        status: pending
+        total_vnd: 70000
+        received_vnd: null
+        change_vnd: null
+        items:
+        - variant_id: ca-phe-sua-l
+          qty: 1
+          extra_milk: false
+          name: Cà phê sữa
+          size: L
+          unit_price_vnd: 35000
+        - variant_id: ca-phe-sua-l
+          qty: 1
+          extra_milk: true
+          name: Cà phê sữa
+          size: L
+          unit_price_vnd: 35000
+    Callback:
+      type: object
+      additionalProperties: false
+      properties:
+        order_id:
+          type: string
+          format: uuid
+          pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
+        event_id:
+          type: string
+          format: uuid
+          pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
+        amount_vnd:
+          type: integer
+          minimum: 0
+          maximum: 999999999999
+      required:
+      - order_id
+      - event_id
+      - amount_vnd
+      examples:
+      - order_id: 49ac8ab3-f2ad-4f52-b98e-df91101cf09e
+        event_id: 7673d624-63f6-4123-af93-4cdd98fc35af
+        amount_vnd: 70000
+    Sales:
+      type: object
+      additionalProperties: false
+      properties:
+        date:
+          type: string
+          format: date
+        branch_id:
+          type: integer
+        currency:
+          const: VND
+        paid_orders:
+          type: integer
+        revenue_vnd:
+          type: integer
+          minimum: 0
+      required:
+      - date
+      - branch_id
+      - currency
+      - paid_orders
+      - revenue_vnd
+      examples:
+      - date: '2026-11-30'
+        branch_id: 1
+        currency: VND
+        paid_orders: 1
+        revenue_vnd: 70000
+    DailyBreakdown:
+      type: object
+      additionalProperties: false
+      properties:
+        date:
+          type: string
+          format: date
+        paid_orders:
+          type: integer
+          minimum: 0
+        revenue_vnd:
+          type: integer
+          minimum: 0
+      required:
+      - date
+      - paid_orders
+      - revenue_vnd
+    WeeklySales:
+      type: object
+      additionalProperties: false
+      properties:
+        start_date:
+          type: string
+          format: date
+        end_date:
+          type: string
+          format: date
+        branch_id:
+          type: integer
+        currency:
+          const: VND
+        paid_orders:
+          type: integer
+          minimum: 0
+        revenue_vnd:
+          type: integer
+          minimum: 0
+        days:
+          type: array
+          items:
+            $ref: '#/components/schemas/DailyBreakdown'
+      required:
+      - start_date
+      - end_date
+      - branch_id
+      - currency
+      - paid_orders
+      - revenue_vnd
+      - days
+    Stock:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            properties:
+              ingredient_id:
+                type: string
+              name:
+                type: string
+              unit:
+                type: string
+                enum:
+                - ml
+                - g
+              opening_qty:
+                type: integer
+              on_hand:
+                type: integer
+            required:
+            - ingredient_id
+            - name
+            - unit
+            - opening_qty
+            - on_hand
+      required:
+      - items
+    Shift:
+      type: object
+      additionalProperties: false
+      properties:
+        shift_id:
+          type: integer
+        user_id:
+          type: integer
+        starts_at:
+          type: string
+          format: date-time
+        ends_at:
+          type: string
+          format: date-time
+        check_in:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+        check_out:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+        source:
+          anyOf:
+          - type: string
+            enum:
+            - wifi
+            - manual
+          - type: 'null'
+        events:
+          type: array
+          items:
+            $ref: '#/components/schemas/Attendance'
+      required:
+      - shift_id
+      - user_id
+      - starts_at
+      - ends_at
+      - check_in
+      - check_out
+      - source
+    Shifts:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Shift'
+      required:
+      - items
+      examples:
+      - items:
+        - shift_id: 1
+          user_id: 1
+          starts_at: '2026-11-30T01:00:00Z'
+          ends_at: '2026-11-30T09:00:00Z'
+          check_in: null
+          check_out: null
+          source: null
+    WifiPunch:
+      type: object
+      additionalProperties: false
+      properties:
+        request_id:
+          type: string
+          format: uuid
+          pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
+        shift_id:
+          type: integer
+          minimum: 1
+          maximum: 2147483647
+        ssid:
+          type: string
+          minLength: 1
+          maxLength: 512
+        bssid:
+          type: string
+          pattern: ^([0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}$
+      required:
+      - request_id
+      - shift_id
+      - ssid
+      - bssid
+      examples:
+      - *id001
+    ManualEntry:
+      type: object
+      additionalProperties: false
+      properties:
+        shift_id:
+          type: integer
+          minimum: 1
+          maximum: 2147483647
+        action:
+          type: string
+          enum:
+          - check_in
+          - check_out
+        actual_time:
+          type: string
+          format: date-time
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 512
+      required:
+      - shift_id
+      - action
+      - actual_time
+      - reason
+      examples:
+      - *id003
+    Attendance:
+      type: object
+      additionalProperties: false
+      properties:
+        shift_id:
+          type: integer
+        action:
+          type: string
+          enum:
+          - check_in
+          - check_out
+        actual_time:
+          type: string
+          format: date-time
+        recorded_at:
+          type: string
+          format: date-time
+        recorded_by:
+          type: integer
+        source:
+          type: string
+          enum:
+          - wifi
+          - manual
+        reason:
+          type:
+          - string
+          - 'null'
+      required:
+      - shift_id
+      - action
+      - actual_time
+      - recorded_at
+      - recorded_by
+      - source
+      examples:
+      - shift_id: 2
+        action: check_in
+        actual_time: '2026-11-29T01:00:00Z'
+        recorded_at: '2026-11-30T03:15:00Z'
+        recorded_by: 2
+        source: manual
+        reason: Quên điện thoại
+    Question:
+      type: object
+      additionalProperties: false
+      properties:
+        feature:
+          type: string
+          enum:
+          - knowledge_assistant
+          - management_assistant
+        question:
+          type: string
+          minLength: 1
+          maxLength: 2000
+        conversation_id:
+          anyOf:
+          - type: string
+            minLength: 1
+            maxLength: 512
+          - type: 'null'
+      required:
+      - feature
+      - question
+      examples:
+      - feature: knowledge_assistant
+        question: Mất mạng lúc bán thì làm gì?
+    Answer:
+      type: object
+      additionalProperties: false
+      properties:
+        request_id:
+          type: string
+          format: uuid
+          pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
+        status:
+          type: string
+          enum:
+          - answered
+          - source_only
+          - no_evidence
+          - clarification_required
+          - unavailable
+          - rejected
+        feature:
+          type: string
+          enum:
+          - knowledge_assistant
+          - management_assistant
+        answer:
+          type: string
+        citations:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            properties:
+              document_id:
+                type: string
+              version:
+                type: string
+              chunk_id:
+                type: string
+              excerpt:
+                type: string
+            required:
+            - document_id
+            - version
+            - chunk_id
+            - excerpt
+        data_as_of:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+        model_version:
+          anyOf:
+          - type: string
+          - type: 'null'
+        prompt_version:
+          anyOf:
+          - type: string
+          - type: 'null'
+        report:
+          $ref: '#/components/schemas/Sales'
+      required:
+      - request_id
+      - status
+      - feature
+      - answer
+      - citations
+      - data_as_of
+      - model_version
+      - prompt_version
+      examples:
+      - request_id: 49ac8ab3-f2ad-4f52-b98e-df91101cf09e
+        status: source_only
+        feature: knowledge_assistant
+        answer: Chỉ nhận tiền mặt khi POS mất mạng.
+        citations:
+        - document_id: pos-offline
+          version: '1.0'
+          chunk_id: pos-offline:1.0:01
+          excerpt: Khi mất mạng, chỉ nhận thanh toán tiền mặt.
+        data_as_of: null
+        model_version: null
+        prompt_version: null
+    OfflineMenu:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Variant'
+        catalog_token: &id004
+          type: string
+          minLength: 1
+          maxLength: 60000
+        issued_at: &id005
+          type: string
+          format: date-time
+      required:
+      - items
+      - catalog_token
+      - issued_at
+    OfflineSale:
+      type: object
+      additionalProperties: false
+      properties:
+        order_id:
+          type: string
+          format: uuid
+          pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
+        method:
+          const: cash
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/CartItem'
+          minItems: 1
+          maxItems: 100
+        received_vnd:
+          type: integer
+          minimum: 0
+          maximum: 999999999999
+        catalog_token: *id004
+        sold_at: *id005
+      required:
+      - order_id
+      - method
+      - items
+      - received_vnd
+      - catalog_token
+      - sold_at
+      examples:
+      - *id006
+    Reconciliation:
+      type: object
+      additionalProperties: false
+      properties:
+        ingredient_id: *id007
+        on_hand: &id008
+          type: integer
+          minimum: -999999999999
+          maximum: 999999999999
+        unit: *id007
+        first_detected_at: *id005
+      required:
+      - ingredient_id
+      - on_hand
+      - unit
+      - first_detected_at
+    Reconciliations:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Reconciliation'
+      required:
+      - items
+    StockAdjustment:
+      type: object
+      additionalProperties: false
+      properties:
+        request_id: &id010
+          type: string
+          format: uuid
+          pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
+        ingredient_id:
+          type: string
+          maxLength: 40
+          minLength: 1
+        counted_qty:
+          type: integer
+          minimum: 0
+          maximum: 100000000
+        expected_qty: *id008
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 512
+      required:
+      - request_id
+      - ingredient_id
+      - counted_qty
+      - expected_qty
+      - reason
+      examples:
+      - *id009
+    AdjustmentResult:
+      type: object
+      additionalProperties: false
+      properties:
+        request_id: *id010
+        ingredient_id: *id007
+        before_qty: *id008
+        after_qty: *id008
+      required:
+      - request_id
+      - ingredient_id
+      - before_qty
+      - after_qty
+    Source:
+      type: object
+      additionalProperties: false
+      properties:
+        document_id:
+          type: string
+        version:
+          type: string
+        chunk_id:
+          type: string
+        excerpt:
+          type: string
+      required:
+      - document_id
+      - version
+      - chunk_id
+      - excerpt
+  responses:
+    ApiError:
+      description: Lỗi có mã nghiệp vụ và request_id.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
